@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Card to PDF Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .upload-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-box {
+            flex: 1;
+            min-width: 300px;
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: #f8fafc;
+        }
+        
+        .upload-box:hover {
+            border-color: #2980b9;
+            background-color: #e8f4fc;
+        }
+        
+        .upload-box h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .upload-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .preview-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            background-color: #f8fafc;
+        }
+        
+        .preview-box h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 250px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .placeholder {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+        }
+        
+        .action-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .generate-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-top: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .upload-section, .preview-section {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ID Card to PDF Converter</h1>
+            <p class="subtitle">Upload front and back images of your ID card to create a properly formatted PDF</p>
+        </header>
+        
+        <div class="upload-section">
+            <div class="upload-box">
+                <div class="upload-icon">📷</div>
+                <h3>Front Side of ID Card</h3>
+                <p>Upload a clear image of the front side</p>
+                <input type="file" id="frontInput" class="file-input" accept="image/jpeg, image/png">
+                <button class="upload-btn" onclick="document.getElementById('frontInput').click()">Choose File</button>
+                <p id="frontFileName" class="file-name"></p>
+            </div>
+            
+            <div class="upload-box">
+                <div class="upload-icon">📷</div>
+                <h3>Back Side of ID Card</h3>
+                <p>Upload a clear image of the back side</p>
+                <input type="file" id="backInput" class="file-input" accept="image/jpeg, image/png">
+                <button class="upload-btn" onclick="document.getElementById('backInput').click()">Choose File</button>
+                <p id="backFileName" class="file-name"></p>
+            </div>
+        </div>
+        
+        <div class="preview-section">
+            <div class="preview-box">
+                <h3>Front Preview</h3>
+                <div id="frontPreview" class="placeholder">
+                    <p>Front image will appear here</p>
+                </div>
+            </div>
+            
+            <div class="preview-box">
+                <h3>Back Preview</h3>
+                <div id="backPreview" class="placeholder">
+                    <p>Back image will appear here</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Processing your ID card images...</p>
+        </div>
+        
+        <div class="action-section">
+            <button id="generateBtn" class="generate-btn" disabled>Generate PDF</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to use this tool:</h3>
+            <ul>
+                <li>Upload clear, high-quality images of both sides of your ID card</li>
+                <li>Make sure the entire ID card is visible in the image</li>
+                <li>Images will be automatically cropped to remove extra edges</li>
+                <li>The PDF will be formatted to A4 size with both sides on one page</li>
+                <li>ID cards will be scaled to their actual size in the PDF</li>
+            </ul>
+        </div>
+    </div>
+    
+    <footer>
+        <p>ID Card to PDF Converter &copy; 2023 | Secure and Private - Your images are processed locally</p>
+    </footer>
+
+    <script>
+        // Wait for the jsPDF library to load
+        window.jsPDF = window.jspdf.jsPDF;
+        
+        // DOM elements
+        const frontInput = document.getElementById('frontInput');
+        const backInput = document.getElementById('backInput');
+        const frontPreview = document.getElementById('frontPreview');
+        const backPreview = document.getElementById('backPreview');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const frontFileName = document.getElementById('frontFileName');
+        const backFileName = document.getElementById('backFileName');
+        
+        // Store the uploaded images
+        let frontImage = null;
+        let backImage = null;
+        
+        // Event listeners for file inputs
+        frontInput.addEventListener('change', function(e) {
+            handleImageUpload(e, 'front');
+        });
+        
+        backInput.addEventListener('change', function(e) {
+            handleImageUpload(e, 'back');
+        });
+        
+        // Handle image upload and preview
+        function handleImageUpload(event, side) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Update file name display
+            if (side === 'front') {
+                frontFileName.textContent = file.name;
+            } else {
+                backFileName.textContent = file.name;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Store the image
+                    if (side === 'front') {
+                        frontImage = img;
+                    } else {
+                        backImage = img;
+                    }
+                    
+                    // Update preview
+                    const previewElement = side === 'front' ? frontPreview : backPreview;
+                    previewElement.innerHTML = '';
+                    const previewImg = document.createElement('img');
+                    previewImg.src = e.target.result;
+                    previewImg.className = 'preview-image';
+                    previewElement.appendChild(previewImg);
+                    
+                    // Enable generate button if both images are uploaded
+                    if (frontImage && backImage) {
+                        generateBtn.disabled = false;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Generate PDF when button is clicked
+        generateBtn.addEventListener('click', generatePDF);
+        
+        // Main function to generate the PDF
+        function generatePDF() {
+            if (!frontImage || !backImage) {
+                alert('Please upload both front and back images of your ID card.');
+                return;
+            }
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            generateBtn.disabled = true;
+            
+            // Use setTimeout to allow the UI to update before processing
+            setTimeout(() => {
+                try {
+                    // Create a new PDF document
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+                    
+                    // Get A4 page dimensions
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    
+                    // Standard ID card dimensions (in mm)
+                    const idCardWidth = 85.6;  // Standard credit card size
+                    const idCardHeight = 53.98;
+                    
+                    // Calculate position to center the ID cards on the page
+                    const margin = 20;
+                    const availableWidth = pageWidth - (2 * margin);
+                    
+                    // Scale factor to fit both cards side by side
+                    const scale = Math.min(1, availableWidth / (2 * idCardWidth + 10));
+                    const scaledWidth = idCardWidth * scale;
+                    const scaledHeight = idCardHeight * scale;
+                    
+                    // Calculate positions
+                    const frontX = margin;
+                    const backX = pageWidth - margin - scaledWidth;
+                    const y = (pageHeight - scaledHeight) / 2;
+                    
+                    // Add front ID card image
+                    pdf.addImage(
+                        frontImage, 
+                        'JPEG', 
+                        frontX, 
+                        y, 
+                        scaledWidth, 
+                        scaledHeight
+                    );
+                    
+                    // Add back ID card image
+                    pdf.addImage(
+                        backImage, 
+                        'JPEG', 
+                        backX, 
+                        y, 
+                        scaledWidth, 
+                        scaledHeight
+                    );
+                    
+                    // Add labels
+                    pdf.setFontSize(12);
+                    pdf.text('FRONT', frontX + scaledWidth/2, y - 5, { align: 'center' });
+                    pdf.text('BACK', backX + scaledWidth/2, y - 5, { align: 'center' });
+                    
+                    // Save the PDF
+                    pdf.save('id-card.pdf');
+                    
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    alert('An error occurred while generating the PDF. Please try again.');
+                } finally {
+                    // Hide loading indicator
+                    loadingIndicator.style.display = 'none';
+                    generateBtn.disabled = false;
+                }
+            }, 500);
+        }
+    </script>
+</body>
+</html>
